@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instaptoets harmoniseren</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm and encouraging
+   IDEA a piano lesson: the instrument's keyboard on its ebony case, a lesson card on the music stand
+   PICTURE a playable two-octave keyboard that lights up the notes of each question
+   COLOUR ebony case, ivory keys, felt red accent, clear blue for answers
+   TYPE Archivo 800 + Archivo
+   LAYOUT ebony band with title, step strip and keyboard full width; question card beneath in one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--ink:light-dark(#191512,#efe9e2);--soft:light-dark(#6b625a,#a9a097);--line:light-dark(#e4ddd5,#2f2a26);--card:light-dark(#faf7f3,#1b1917);--case:#1b1613;--caseink:#f3ece4;--red:#c4203b;--blue:light-dark(#1f5fd0,#6f9cff);--bluebg:light-dark(#e8effd,#1a2440);--redbg:light-dark(#fbe9ec,#3a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+.case{background:var(--case);color:var(--caseink);padding-bottom:0}
+.head{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font-weight:800;font-size:clamp(30px,4.6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin:8px 0 0;color:#cfc5ba;max-width:52ch}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:22px 0 18px}
+.st{font-size:13px;color:#b9ada1;padding-top:7px;border-top:4px solid #3d342e;line-height:1.25}
+.st.on{color:#fff;border-color:var(--red)}
+.st.done{border-color:#8c7f73;color:#d8cec4}
+.st b{display:block;font-weight:600}
+@media(max-width:600px){.st span{display:none}}
+.kb{position:relative;height:clamp(120px,17vw,180px);display:flex;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.w{flex:1;background:linear-gradient(#f2ede5,#fffdf9 30%);border:1px solid #2a221d;border-top:0;border-radius:0 0 6px 6px;position:relative;cursor:pointer;display:flex;align-items:end;justify-content:center;padding-bottom:8px;font-size:13px;color:#8a7e72;font-weight:600}
+.w:active,.w.hit{background:linear-gradient(#e2dbd0,#f6f1ea)}
+.b{position:absolute;top:0;height:60%;width:calc(100%/14*.6);background:linear-gradient(#2b2522,#0d0b0a 85%);border-radius:0 0 4px 4px;cursor:pointer;z-index:2;box-shadow:inset 0 -6px 0 #3a332e;display:flex;align-items:end;justify-content:center;padding-bottom:8px;font-size:12px;color:#fff;font-weight:600}
+.b:active,.b.hit{background:linear-gradient(#3a3330,#1a1716)}
+.w.sel{background:linear-gradient(#f6c6cf,#fbe4e8);color:var(--red)}
+.b.sel{background:linear-gradient(#e0405b,#a3162d)}
+.w.show{background:linear-gradient(#bcd0f7,#e3ecfd);color:#1f5fd0}
+.b.show{background:linear-gradient(#5b8ae8,#1f4fb0)}
+.w.show::after,.w.sel::after{content:"";position:absolute;top:10px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:currentColor}
+.b:not(.sel):not(.show) span{display:none}
+.lesson{max-width:760px;margin:0 auto}
+.meta{color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
+.goal{margin:2px 0 0;color:var(--soft);font-size:14px}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.2;letter-spacing:-.01em;margin:14px 0 16px;font-weight:800;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{min-height:52px;text-align:left;padding:12px 16px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;font-size:17px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt.ok{border-color:var(--blue);background:var(--bluebg)}
+.opt.no{border-color:var(--red);background:var(--redbg)}
+.opt:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.btn{min-height:46px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.play{background:var(--red);border-color:var(--red);color:#fff}
+.hint{font-size:14px;color:var(--soft)}
+input[type=text]{font:inherit;font-size:18px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(260px,100%);min-height:48px}
+.fb{margin-top:20px;border-radius:12px;padding:16px 18px;background:var(--card);border-left:5px solid var(--blue)}
+.fb.no{border-left-color:var(--red)}
+.fb h3{margin:0 0 6px;font-size:18px}
+.fb p{margin:6px 0}
+.tip{font-size:15px}
+.tip b{color:var(--red)}
+.chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin:6px 0 4px}
+.chart div{padding:10px 8px;border-right:1px solid var(--line);font-size:14px}
+.chart div:last-child{border-right:0}
+.chart b{display:block;font-size:20px;font-weight:800;letter-spacing:-.01em}
+@media(max-width:600px){.chart{grid-template-columns:repeat(2,minmax(0,1fr))}.chart div:nth-child(2){border-right:0}.chart div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.self{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:600px){.self{grid-template-columns:minmax(0,1fr)}}
+.res{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:10px 14px;align-items:center;margin:18px 0}
+.res .nm{font-weight:600;font-size:15px;line-height:1.25}
+.res .nm small{display:block;font-weight:400;color:var(--soft)}
+.bar{height:16px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:8px}
+.bar i.low{background:var(--red)}
+.res .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr) 4em}.res .bar{grid-column:1/-1;order:3;margin-bottom:6px}}
+.advice{background:var(--case);color:var(--caseink);border-radius:14px;padding:20px 22px;margin-top:8px}
+.advice h3{margin:0 0 6px;font-size:22px;line-height:1.2}
+.advice p{margin:6px 0;color:#ded5cb}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band case">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h1>Instaptoets harmoniseren</h1>
+    <p class="sub">Zeven onderwerpen, van drieklanken tot reharmonisatie. Klik op het klavier om te luisteren of om noten te kiezen.</p>
+   </div>
+   <button class="btn ghost" id="toRes" style="color:#f3ece4;border-color:#5a4f47">Naar uitslag</button>
+  </div>
+  <div class="steps" id="steps"></div>
+  <div class="kb" id="kb" aria-label="Pianoklavier, C3 tot B4"></div>
+ </div>
+</header>
+<main class="band"><div class="lesson" id="card"></div></main>
+<script>
+{
+const NM=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const LO=48,HI=71;
+const STEPS=[
+ {t:'Toonladders en drieklanken',doel:'Majeurladders en de drieklanken op elke trap snel vinden.',adv:'Bouw majeurladders met het patroon heel–heel–half–heel–heel–heel–half en speel de drieklanken op elke trap in C, G, F en D. Zeg bij elk akkoord hardop of het majeur of mineur is.'},
+ {t:'Harmoniseren met I–IV–V',doel:'Een melodie voorzien van de drie hoofdakkoorden.',adv:'Neem eenvoudige liedjes (Kortjakje, Vader Jacob, Happy Birthday) en kies per maat I, IV of V: het akkoord waar de melodietoon op de tel in zit.'},
+ {t:'ii, iii, vi en functies T–S–D',doel:'Bijakkoorden gebruiken en weten welke rol een akkoord speelt.',adv:'Leer per melodietoon de drie akkoorden die hem bevatten, en oefen vervangen: vi voor I, ii voor IV. Speel veel T–S–D–T-rondjes.'},
+ {t:'Omkeringen en voice leading',doel:'Akkoorden met kleine handbewegingen aan elkaar rijgen.',adv:'Speel bekende progressies (C–Am–F–G) met rechts in de dichtstbijzijnde ligging en links de grondtoon. Daarna: schuine-streepakkoorden zoals C/E en F/C.'},
+ {t:'Septiemakkoorden en ii–V–I',doel:'Vierklanken bouwen en de ii–V–I herkennen en spelen.',adv:'Bouw maj7, 7 en m7 op elke toon van C-majeur en speel ii–V–I in C, F en G met nette voice leading.'},
+ {t:'Mineur, secundaire dominanten, leenakkoorden',doel:'Kleur buiten de toonladder: dominanten naar andere trappen en geleende akkoorden.',adv:'Oefen harmonisch mineur (E7 → Am), zoek in liedjes de V/V (D7 in C) en speel iv-mineur (Fm in C) als weemoedig kleurtje.'},
+ {t:'Voicings, passing chords, reharmonisatie',doel:'Rijkere klanken en een melodie opnieuw harmoniseren.',adv:'Werk met shell voicings (grondtoon, terts, septiem) in de linkerhand, verbindingsakkoorden zoals C♯°7, en tritonussubstitutie.'}
+];
+const ch=(...n)=>n;
+const Q=[
+ {s:0,t:'keys',q:'Klik op het klavier alle tonen van de G-majeurtoonladder aan (één octaaf is genoeg).',ans:[7,9,11,0,2,4,6],keys:[55,57,59,60,62,64,66,67],u:'G – A – B – C – D – E – F♯ – G. Met het patroon heel–heel–half–heel–heel–heel–half wordt F een F♯: G-majeur heeft één kruis.',p:'Speel de ladder met rechts, vingerzetting 1-2-3-1-2-3-4-5 (duim onder na B).'},
+ {s:0,t:'mc',q:'Welke drieklank zie en hoor je op het klavier?',show:[50,54,57],snd:[ch(50,54,57)],pre:1,o:['D (majeur)','Dm','Ddim','D+ (overmatig)'],c:0,u:'D – F♯ – A: onderin een grote terts (D–F♯, 4 halve tonen), daarboven een kleine terts. Dat is majeur. Dm zou D – F – A zijn.',p:'Wissel D en Dm af door alleen de middelvinger te verschuiven (F♯ ↔ F) en luister naar het verschil.'},
+ {s:0,t:'mc',q:'In C-majeur staat op elke trap een drieklank. Welke staat op trap ii?',o:['D','Dm','Em','Bdim'],c:1,snd:[ch(50,53,57)],u:'Trap ii = D – F – A, alleen witte toetsen: kleine terts onderin, dus Dm. Het vaste patroon in majeur: I ii iii IV V vi vii° = C Dm Em F G Am B°.',p:'Speel met rechts alle drieklanken op de witte toetsen van C tot B en zeg bij elk: majeur of mineur?'},
+ {s:0,t:'txt',q:'Wat is de terts van een E-majeurdrieklank? Typ de nootnaam.',ok:['g#','g♯','gis'],shown:'G♯',snd:[ch(52,56,59)],u:'E – G♯ – B. De grote terts boven E is 4 halve tonen: E → F → F♯ → G → G♯.',p:'Speel E – G♯ – B en daarna Em (E – G – B). Eén halve toon maakt het verschil.'},
+ {s:1,t:'mc',q:'Wat zijn de akkoorden I, IV en V in D-majeur?',o:['D – G – A','D – G – E','D – F♯m – A','D – A – Bm'],c:0,snd:[ch(50,54,57),ch(50,55,59),ch(49,52,57),ch(50,54,57)],u:'Tel de trappen: D(1) E(2) F♯(3) G(4) A(5). Dus I = D, IV = G, V = A. Samen bevatten ze alle tonen van de toonladder.',p:'Speel D – G – A – D: links de grondtoon, rechts de drieklank.'},
+ {s:1,t:'txt',q:'Welk akkoord is trap V in F-majeur? Typ het akkoordsymbool.',ok:['c','c7','cmajeur'],shown:'C (of C7)',snd:[ch(48,53,57),ch(48,52,55,58),ch(48,53,57)],u:'F – G – A – B♭ – C: de vijfde trap is C. Met septiem wordt het C7.',p:'Speel F – C7 – F en hoor hoe C7 terug wil naar F.'},
+ {s:1,t:'mc',q:'Je zingt in C-majeur een lange B op de tel. Welk hoofdakkoord past eronder?',o:['C (I)','F (IV)','G (V)'],c:2,snd:[ch(43,55,62,71)],u:'B zit alleen in G (G – B – D). Vuistregel: kies het akkoord waar de melodietoon in zit, zeker op de zware tel.',p:'Houd B vast met rechts en probeer links C, F en G. Hoor welk akkoord "klopt".'},
+ {s:1,t:'mc',q:'De melodie zingt F – A – C in één maat (C-majeur). Welk akkoord kies je?',o:['C','F','G','Am'],c:1,snd:[ch(41,65),ch(69),ch(72)],seq:1,u:'F – A – C zijn precies de tonen van het F-akkoord. Een gebroken akkoord in de melodie verraadt vaak welk akkoord eronder hoort.',p:'Zing F – A – C en speel er links F onder.'},
+ {s:1,t:'mc',q:'Welke akkoordvolgorde klinkt als een afsluiting (authentieke cadens)?',o:['I – IV','V – I','I – V','IV – V'],c:1,snd:[ch(43,59,62,67),ch(48,60,64,67)],u:'V – I (G → C) is het sterkste slot: de leidtoon B gaat naar C. I – V eindigt open, als een vraag (halve cadens).',p:'Eindig een liedje eens op V en eens op I. Hoor het verschil tussen vraag en antwoord.'},
+ {s:1,t:'piano',q:'Aan de piano: speel "Altijd is Kortjakje ziek" met akkoorden.',u:'Rechts de melodie, links het akkoord op elke halve maat. Begin langzaam; de akkoorden staan per maat in het schema.',chart:[['C','Al-tijd is'],['F · C','Kort-jak-je ziek'],['F · C','mid-den in de'],['G · C','we-ke maar']],p:'Melodie: C C G G | A A G – | F F E E | D D C –. Links: C = C–E–G, F = C–F–A, G = B–D–G.',kort:1},
+ {s:2,t:'mc',q:'Welke functie heeft Am (trap vi) in C-majeur meestal?',o:['Tonica (rust)','Subdominant (weg van huis)','Dominant (spanning)'],c:0,snd:[ch(48,52,55),ch(45,52,57,60)],u:'Am deelt twee tonen met C (C en E) en kan C vervangen: tonicafunctie. Daarom werkt G → Am als "bedrieglijk slot".',p:'Speel G → C en daarna G → Am. Hoor hoe Am "bijna thuis" klinkt.'},
+ {s:2,t:'mc',q:'Welk akkoord heeft, net als F (IV), een subdominantfunctie in C?',o:['Dm','Em','G','Am'],c:0,snd:[ch(50,53,57),ch(43,55,59,62),ch(48,52,55)],u:'Dm (ii) en F (IV) delen F en A en lopen allebei graag naar G. Dm – G – C is daarom een veelgebruikte slotformule.',p:'Speel F – G – C en Dm – G – C na elkaar. Bijna hetzelfde gevoel, andere kleur.'},
+ {s:2,t:'mc',q:'Melodietoon A in C-majeur. In welke drie toonladdereigen drieklanken zit A?',o:['F, Dm, Am','F, Am, C','Dm, G, Am','Em, F, Am'],c:0,u:'F (F–A–C), Dm (D–F–A) en Am (A–C–E). Elke melodietoon zit in drie drieklanken: als grondtoon, terts en kwint. Dat zijn je keuzes bij het harmoniseren.',p:'Houd A vast met rechts en speel links F, Dm en Am. Drie kleuren onder dezelfde toon.'},
+ {s:2,t:'mc',q:'Welke progressie volgt het schema T – S – D – T?',o:['C – G – Dm – C','C – Dm – G – C','C – Em – Am – C','C – F – C – G'],c:1,snd:[ch(48,52,55),ch(50,53,57),ch(43,59,62),ch(48,52,55)],u:'C (T) – Dm (S) – G (D) – C (T). De spanning bouwt via S op naar D en lost op naar T.',p:'Speel C – Am – Dm – G – C en benoem bij elk akkoord: T, S of D.'},
+ {s:3,t:'mc',q:'Welk akkoord is dit, en in welke ligging?',show:[52,55,60],snd:[ch(52,55,60)],pre:1,o:['Em','C, eerste omkering (C/E)','C, tweede omkering (C/G)','Am'],c:1,u:'E – G – C bevat C, E en G: een C-akkoord. De terts E ligt onderop, dus eerste omkering, genoteerd als C/E.',p:'Speel C in grondligging, eerste en tweede omkering na elkaar: C–E–G, E–G–C, G–C–E.'},
+ {s:3,t:'mc',q:'Wat betekent het akkoordsymbool F/C?',o:['F-akkoord met C als laagste toon','F en C als twee akkoorden tegelijk','F-akkoord met een extra C erbij','Eerst F, dan C'],c:0,snd:[ch(48,53,57,60)],u:'Achter de schuine streep staat de bastoon. F/C = F – A – C met C in de bas: tweede omkering.',p:'Speel links een lage C en rechts F – A – C. Dat is F/C.'},
+ {s:3,t:'mc',q:'Je speelt C als C – E – G. Welke ligging van F vraagt de kleinste handbeweging?',o:['F – A – C','C – F – A','A – C – F'],c:1,snd:[ch(60,64,67),ch(60,65,69)],u:'C blijft liggen, E gaat een halve toon naar F, G een hele toon naar A. Gemeenschappelijke tonen laten liggen, de rest een stapje: dat is voice leading.',p:'Wissel C – E – G en C – F – A af zonder je duim op te tillen.'},
+ {s:3,t:'mc',q:'En van C (C – E – G) naar G: welke ligging ligt het dichtst bij?',o:['G – B – D','B – D – G','D – G – B'],c:1,snd:[ch(60,64,67),ch(59,62,67)],u:'C → B, E → D, G blijft G. De hand verschuift nauwelijks. Dit is G/B als je B in de bas zou spelen.',p:'Speel C – E – G → B – D – G → C – E – G. Een klein heen-en-weer.'},
+ {s:3,t:'piano',q:'Aan de piano: speel C – Am – F – G met zo weinig mogelijk handbeweging.',u:'Links de grondtoon, rechts de akkoorden in de dichtstbijzijnde ligging. Probeer het eerst te vinden zonder te kijken naar het schema.',chart:[['C','C – E – G'],['Am','C – E – A'],['F','C – F – A'],['G','B – D – G']],p:'Bas: C, A, F, G. Luister: de bovenste stem beweegt G – A – A – G, bijna een melodie.',demo:[ch(48,60,64,67),ch(45,60,64,69),ch(41,60,65,69),ch(43,59,62,67),ch(48,60,64,67)]},
+ {s:4,t:'keys',q:'Klik de vier tonen van G7 aan.',ans:[7,11,2,5],keys:[55,59,62,65],u:'G7 = G – B – D – F: een majeurdrieklank plus de kleine septiem F. Het is V7 in C-majeur.',p:'Speel G7 → C en hoor hoe F naar E zakt en B naar C stijgt.'},
+ {s:4,t:'mc',q:'Wat is het verschil tussen Cmaj7 en C7?',o:['Cmaj7 heeft B, C7 heeft B♭','Cmaj7 heeft B♭, C7 heeft B','Cmaj7 is mineur, C7 majeur','Er is geen verschil'],c:0,snd:[ch(48,52,55,59),ch(48,52,55,58)],pre:1,u:'Cmaj7 = C – E – G – B (grote septiem, zacht en dromerig). C7 = C – E – G – B♭ (kleine septiem, dominant: wil verder, naar F).',p:'Speel Cmaj7 en C7 na elkaar; alleen je pink verschuift.'},
+ {s:4,t:'mc',q:'Wat is ii – V – I in F-majeur?',o:['Dm7 – G7 – Cmaj7','Gm7 – C7 – Fmaj7','Am7 – D7 – Gmaj7','Gm7 – C – F7'],c:1,snd:[ch(43,58,62,65),ch(48,58,64,67),ch(41,57,64,65)],u:'In F: ii = G-mineur → Gm7, V = C → C7, I = F → Fmaj7.',p:'Speel links G – C – F, rechts B♭–D–F → B♭–E–G → A–E–F (de bovenste tonen schuiven een stapje).'},
+ {s:4,t:'mc',q:'In G7 → C: hoe lossen de spanningstonen B en F op?',o:['B → C en F → E','B → A en F → G','B → C en F → G','Ze blijven liggen'],c:0,snd:[ch(43,59,65),ch(48,60,64)],u:'B is de leidtoon en stijgt een halve toon naar C; de septiem F zakt een halve toon naar E. Samen vormen B en F de tritonus die het dominantgevoel maakt.',p:'Speel alleen B + F en los op naar C + E. Twee vingers, het hele dominantgevoel.'},
+ {s:4,t:'txt',q:'Welk septiemakkoord is V7 in B♭-majeur? Typ het symbool.',ok:['f7'],shown:'F7',snd:[ch(53,57,60,63),ch(46,58,62,65)],u:'B♭ – C – D – E♭ – F: trap V is F, dus F7 (F – A – C – E♭).',p:'Speel F7 → B♭ en luister naar de oplossing.'},
+ {s:5,t:'mc',q:'In A-mineur speel je als V meestal E (majeur) in plaats van Em. Waarom?',o:['Voor de G♯: een leidtoon naar A','Omdat Em niet in A-mineur voorkomt','Om de melodie lager te maken','Omdat E een subdominant is'],c:0,snd:[ch(52,56,59,62),ch(45,57,60,64)],u:'Natuurlijk mineur heeft G, dus Em. Met G♯ (harmonisch mineur) ontstaat een leidtoon die naar A trekt: E7 → Am klinkt veel sterker.',p:'Speel Em → Am en daarna E7 → Am. Hoor wat de G♯ doet.'},
+ {s:5,t:'mc',q:'Wat is V/V (de dominant van de dominant) in C-majeur?',o:['D (of D7)','F','A7','B♭'],c:0,snd:[ch(50,54,57,60),ch(43,55,59,62),ch(48,52,55,60)],u:'De dominant van C is G. De dominant van G is D. Dus D7 → G → C. De F♯ werkt als tijdelijke leidtoon naar G.',p:'Speel C – D7 – G – C. Dit hoor je in talloze liedjes.'},
+ {s:5,t:'mc',q:'In C-majeur staat E7 → Am. Wat is E7 hier?',o:['V/vi: secundaire dominant naar Am','Een leenakkoord uit C-mineur','Gewoon trap iii','Een tritonussubstitutie'],c:0,snd:[ch(52,56,59,62),ch(45,57,60,64)],u:'Am is trap vi; E7 is de dominant daarvan. Je leent even de toonsoort A-mineur om Am te versterken.',p:'Speel C – E7 – Am – F – G – C.'},
+ {s:5,t:'mc',q:'C – F – Fm – C. Waar komt Fm vandaan?',o:['Geleend uit C-mineur (iv)','Het is een secundaire dominant','Trap ii in C-majeur','Nergens: Fm is een fout'],c:0,snd:[ch(48,52,55),ch(48,53,57),ch(48,53,56),ch(48,52,55)],u:'In C-mineur is iv = Fm (F – A♭ – C). Even lenen uit de parallelle mineur geeft dat weemoedige randje dat je in veel ballads hoort.',p:'Speel C–E–G → C–F–A → C–F–A♭ → C–E–G: alleen één vinger zakt.'},
+ {s:6,t:'mc',q:'Een compacte shell voicing van Dm7 bevat grondtoon, terts en septiem. Welke tonen?',o:['D – F – C','D – A – C','F – A – C','D – F – A'],c:0,snd:[ch(50,53,60)],u:'Grondtoon D, terts F, septiem C. De kwint A laat je weg: terts en septiem bepalen het karakter.',p:'Speel links D – F – C en zing er een melodie boven.'},
+ {s:6,t:'mc',q:'Tussen C en Dm wil je een akkoord waarbij de bas chromatisch stijgt (C – C♯ – D). Welk doorgangsakkoord?',o:['C♯dim7','G7','F','B♭'],c:0,snd:[ch(48,55,60,64),ch(49,55,58,64),ch(50,53,57,65)],u:'C♯°7 (C♯ – E – G – B♭) werkt als dominant naar Dm (het is A7 zonder grondtoon, met b9). De bas stijgt C – C♯ – D.',p:'Speel C – C♯°7 – Dm – G7 – C. Klassiek verbindingsakkoord.'},
+ {s:6,t:'mc',q:'Tritonussubstitutie: welk akkoord kan G7 vervangen op weg naar C?',o:['D♭7','D7','F7','Bdim'],c:0,snd:[ch(50,53,57,60),ch(49,53,59,61),ch(48,52,55,59)],u:'D♭7 (D♭ – F – A♭ – C♭/B) deelt de tritonus F – B met G7. De bas zakt chromatisch: D – D♭ – C.',p:'Speel Dm7 – D♭7 – Cmaj7 en luister naar de glijdende bas.'},
+ {s:6,t:'mc',q:'Je herharmoniseert een lange melodietoon C. Welk akkoord valt af omdat C er niet in zit?',o:['Am7','Fmaj7','Dm7','G7'],c:3,u:'Am7 = A–C–E–G, Fmaj7 = F–A–C–E, Dm7 = D–F–A–C: allemaal met C. G7 = G–B–D–F heeft geen C. Reharmoniseren = andere akkoorden zoeken die de melodietoon bevatten.',p:'Houd C vast en speel links Am7, Fmaj7 en Dm7. Drie sferen onder één toon.'}
+];
+const KEY='harm-instap-v1';
+let S={i:0,a:{},pick:{},done:false};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+if(window.claude?.hot?.data&&window.claude.hot.data.a)S=Object.assign(S,window.claude.hot.data);
+let sel=new Set(),shown=new Set();
+const kb=document.getElementById('kb'),card=document.getElementById('card');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* klavier */
+const whites=[];for(let m=LO;m<=HI;m++)if(![1,3,6,8,10].includes(m%12))whites.push(m);
+const ww=100/whites.length;
+kb.innerHTML=whites.map(m=>`<div class="w" data-m="${m}">${NM[m%12]}${m%12===0?'<small style="font-weight:400">'+(m/12-1)+'</small>':''}</div>`).join('')+
+ Array.from({length:HI-LO+1},(_,k)=>LO+k).filter(m=>[1,3,6,8,10].includes(m%12)).map(m=>{const wi=whites.indexOf(m-1);return `<div class="b" data-m="${m}" style="left:calc(${(wi+1)*ww}% - ${ww*.3}%)"><span>${NM[m%12]}</span></div>`}).join('');
+const keyEl=m=>kb.querySelector(`[data-m="${m}"]`);
+const paint=()=>kb.querySelectorAll('[data-m]').forEach(el=>{const m=+el.dataset.m;el.classList.toggle('sel',sel.has(m));el.classList.toggle('show',shown.has(m))});
+
+/* geluid */
+let ac,out;
+const actx=()=>{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();out=ac.createGain();out.gain.value=.7;out.connect(c);c.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac};
+const tone=(m,t0,d)=>{const a=actx(),f=440*2**((m-69)/12),g=a.createGain(),v=m<48?.16:.12;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.012);g.gain.exponentialRampToValueAtTime(v*.35,t0+.35);g.gain.exponentialRampToValueAtTime(.0008,t0+d);g.connect(out);[[1,'triangle',1],[2,'sine',.3],[3,'sine',.1]].forEach(([h,ty,vv])=>{const o=a.createOscillator(),gg=a.createGain();o.type=ty;o.frequency.value=f*h;gg.gain.value=vv;o.connect(gg);gg.connect(g);o.start(t0);o.stop(t0+d+.05)})};
+const flash=(ms,on)=>ms.forEach(m=>{const e=keyEl(m);if(e)e.classList.toggle('hit',on)});
+const play=(chords,step=.95)=>{try{const a=actx(),t=a.currentTime+.05;chords.forEach((c,k)=>{c.forEach(m=>tone(m,t+k*step,step*1.6));setTimeout(()=>flash(c,true),(k*step+.05)*1000);setTimeout(()=>flash(c,false),((k+1)*step)*1000)})}catch(e){}};
+const playKortjakje=()=>{try{const a=actx(),t=a.currentTime+.05,q=.42;const mel=[60,60,67,67,69,69,67,null,65,65,64,64,62,62,60,null];const hc=[[48,52,55],[48,52,55],[48,53,57],[48,52,55],[48,53,57],[48,52,55],[47,50,55],[48,52,55]];mel.forEach((m,k)=>{if(m!==null)tone(m,t+k*q,m===mel[k+1]?q:q*2)});hc.forEach((c,k)=>c.forEach(m=>tone(m,t+k*2*q,2*q*1.1)))}catch(e){}};
+
+kb.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-m]');if(!el)return;const m=+el.dataset.m;try{tone(m,actx().currentTime+.01,1.1)}catch(x){}const q=Q[S.i];if(!S.done&&q&&q.t==='keys'&&!(S.i in S.a)){sel.has(m)?sel.delete(m):sel.add(m);paint()}});
+
+/* weergave */
+const stepsEl=document.getElementById('steps');
+const drawSteps=()=>{const cur=S.done?-1:Q[S.i]?.s;stepsEl.innerHTML=STEPS.map((s,k)=>{const qs=Q.filter(q=>q.s===k),dn=qs.every(q=>Q.indexOf(q) in S.a);return `<div class="st ${k===cur?'on':''} ${dn?'done':''}"><b>Stap ${k+1}</b><span>${esc(s.t)}</span></div>`}).join('')};
+
+const norm=s=>s.toLowerCase().replace(/\s|-/g,'').replace('♯','#').replace('♭','b');
+function render(){
+ drawSteps();
+ if(S.done||S.i>=Q.length)return results();
+ const q=Q[S.i],st=STEPS[q.s],ans=S.i in S.a,nInStep=Q.filter(x=>x.s===q.s),pos=nInStep.indexOf(q)+1;
+ sel=new Set(q.t==='keys'&&ans?(S.pick[S.i]||[]):[]);shown=new Set(q.show||[]);
+ if(ans&&q.t==='keys')shown=new Set(q.keys);
+ paint();
+ let h=`<div class="meta"><span>Stap ${q.s+1} · ${esc(st.t)} · vraag ${pos} van ${nInStep.length}</span><span>${S.i+1} / ${Q.length}</span></div><p class="goal">Leerdoel: ${esc(st.doel)}</p><h2>${esc(q.q)}</h2>`;
+ if(q.t==='mc'){h+=`<div class="opts">${q.o.map((o,k)=>{let c='';if(ans){if(k===q.c)c='ok';else if(S.pick[S.i]===k)c='no'}return `<button class="opt ${c}" data-k="${k}" ${ans?'disabled':''}>${esc(o)}</button>`}).join('')}</div>`}
+ if(q.t==='keys')h+=`<p class="hint">Klik de toetsen op het klavier hierboven aan; nog eens klikken haalt een toets weg. Welke octaaf je kiest maakt niet uit.</p>`;
+ if(q.t==='txt')h+=`<form id="tf" class="row" style="margin-top:0"><label for="ti" class="hint" style="width:100%">Jouw antwoord</label><input type="text" id="ti" autocomplete="off" autocapitalize="off" ${ans?'disabled':''} value="${esc(S.pick[S.i]||'')}"></form><p class="hint">Kruis typ je als # (bijvoorbeeld F#), mol als b (Bb).</p>`;
+ if(q.t==='piano'){h+=`<p>${esc(q.u)}</p><div class="chart">${q.chart.map(c=>`<div><b>${esc(c[0])}</b>${esc(c[1])}</div>`).join('')}</div><p class="tip"><b>Tonen:</b> ${esc(q.p)}</p><div class="row" style="margin-top:8px"><button class="btn play" id="demo">Luister naar het voorbeeld</button></div><h3 style="margin:22px 0 4px;font-size:18px">Hoe ging het?</h3><p class="hint" style="margin:0">Probeer het een paar keer en beoordeel jezelf eerlijk; dit telt mee voor stap ${q.s+1}.</p><div class="self">${[['Lukt nog niet',0],['Met moeite of heel langzaam',.5],['Gaat vlot',1]].map(([l,v])=>`<button class="opt ${ans&&S.a[S.i]===v?'ok':''}" data-self="${v}">${l}</button>`).join('')}</div>`}
+ const canPlay=q.snd&&(q.pre||ans);
+ if(!ans&&q.t!=='piano'){h+=`<div class="row">${q.t!=='mc'?'<button class="btn" id="check">Controleer</button>':''}${q.t==='keys'?'<button class="btn ghost" id="clr">Wis keuze</button>':''}${canPlay?'<button class="btn play" id="snd">Luister</button>':''}<button class="btn ghost" id="idk">Weet ik niet</button></div>`}
+ if(ans&&q.t!=='piano'){const good=S.a[S.i]===1;h+=`<div class="fb ${good?'':'no'}"><h3>${good?'Goed!':S.pick[S.i]==='?'?'Geen probleem, dit is het antwoord':'Niet helemaal'}</h3>${q.t==='txt'?`<p>Antwoord: <b>${esc(q.shown)}</b></p>`:''}<p>${esc(q.u)}</p><p class="tip"><b>Aan de piano:</b> ${esc(q.p)}</p></div><div class="row">${q.snd?'<button class="btn play" id="snd">Luister</button>':''}${q.t==='keys'?'<button class="btn play" id="snd2">Speel het antwoord</button>':''}<button class="btn" id="next">${S.i+1<Q.length?'Volgende vraag':'Bekijk uitslag'}</button></div>`}
+ if(ans&&q.t==='piano')h+=`<div class="row"><button class="btn" id="next">${S.i+1<Q.length?'Volgende vraag':'Bekijk uitslag'}</button></div>`;
+ card.innerHTML=h;
+ const $=id=>document.getElementById(id);
+ card.querySelectorAll('.opt[data-k]').forEach(b=>b.onclick=()=>answer(+b.dataset.k===q.c?1:0,+b.dataset.k));
+ card.querySelectorAll('[data-self]').forEach(b=>b.onclick=()=>{S.a[S.i]=+b.dataset.self;save();render()});
+ if($('demo'))$('demo').onclick=()=>q.demo?play(q.demo,1.1):playKortjakje();
+ if($('snd'))$('snd').onclick=()=>play(q.snd,q.seq?.6:.95);
+ if($('snd2'))$('snd2').onclick=()=>play(q.keys.map(m=>[m]),.32);
+ if($('clr'))$('clr').onclick=()=>{sel.clear();paint()};
+ if($('idk'))$('idk').onclick=()=>answer(0,'?');
+ if($('next'))$('next').onclick=()=>{S.i++;save();render();window.scrollTo({top:0,behavior:'smooth'})};
+ if($('tf'))$('tf').onsubmit=e=>{e.preventDefault();$('check').click()};
+ if($('check'))$('check').onclick=()=>{
+  if(q.t==='keys'){const pc=new Set([...sel].map(m=>m%12));if(!pc.size)return;const ok=pc.size===q.ans.length&&q.ans.every(p=>pc.has(p));answer(ok?1:0,[...sel])}
+  if(q.t==='txt'){const v=$('ti').value.trim();if(!v)return $('ti').focus();answer(q.ok.includes(norm(v))?1:0,v)}
+ };
+ if(!ans&&$('ti'))$('ti').focus({preventScroll:true});
+}
+function answer(score,pick){const q=Q[S.i];S.a[S.i]=score;S.pick[S.i]=pick;save();render();if(q.snd&&q.t==='mc'&&!q.pre)play(q.snd,q.seq?.6:.95);if(q.t==='keys')play(q.keys.map(m=>[m]),.28)}
+
+function scores(){return STEPS.map((s,k)=>{const idx=Q.map((q,i)=>q.s===k?i:-1).filter(i=>i>=0),done=idx.filter(i=>i in S.a);if(!done.length)return {k,s,n:idx.length,got:0,pct:null,done:0};const got=done.reduce((t,i)=>t+S.a[i],0);return {k,s,n:idx.length,got,pct:got/idx.length,done:done.length}})}
+function results(){
+ S.done=true;save();drawSteps();sel=new Set();shown=new Set();paint();
+ const sc=scores(),start=sc.find(r=>r.pct===null||r.pct<.75)||sc[6],strong=sc.filter(r=>r.k>start.k&&r.pct!==null&&r.pct>=.75);
+ const fmt=r=>r.pct===null?'niet gedaan':`${String(r.got).replace('.',',')} / ${r.n}`;
+ const allGood=sc.every(r=>r.pct!==null&&r.pct>=.75);
+ let h=`<div class="meta"><span>Uitslag</span><span>${Object.keys(S.a).length} van ${Q.length} onderdelen gemaakt</span></div><h2>${allGood?'Sterk: je beheerst alle zeven stappen grotendeels':'Begin bij stap '+(start.k+1)+': '+esc(start.s.t)}</h2>`;
+ h+=`<div class="res">${sc.map(r=>`<div class="nm">Stap ${r.k+1}<small>${esc(r.s.t)}</small></div><div class="bar" role="img" aria-label="${r.pct===null?'niet gedaan':Math.round(r.pct*100)+' procent'}"><i class="${r.pct!==null&&r.pct<.75?'low':''}" style="width:${r.pct===null?0:Math.round(r.pct*100)}%"></i></div><div class="v">${fmt(r)}</div>`).join('')}</div>`;
+ h+=`<div class="advice"><h3>${allGood?'Advies: verdiepen in stap 7':'Advies: start met stap '+(start.k+1)}</h3><p>${esc(start.s.adv)}</p>${strong.length?`<p>Daarna kun je sneller door ${strong.map(r=>'stap '+(r.k+1)).join(', ')}: daar scoorde je al 75% of meer.</p>`:''}<p>Een stap telt als beheerst vanaf 75%. Blauw = beheerst, rood = hier valt nog winst te halen.</p></div>`;
+ h+=`<div class="row"><button class="btn" id="copy">Kopieer uitslag</button><button class="btn ghost" id="back">Verder met de toets</button><button class="btn ghost" id="reset">Opnieuw beginnen</button><span class="hint" id="cmsg"></span></div><p class="hint">Plak de gekopieerde uitslag in het project, dan stem ik de oefeningen erop af.</p>`;
+ card.innerHTML=h;
+ const txt='Uitslag instaptoets harmoniseren\n'+sc.map(r=>`Stap ${r.k+1} ${r.s.t}: ${fmt(r)}${r.pct!==null?' ('+Math.round(r.pct*100)+'%)':''}`).join('\n')+`\nAdvies: start bij stap ${start.k+1}.`;
+ document.getElementById('copy').onclick=()=>{const m=document.getElementById('cmsg');navigator.clipboard.writeText(txt).then(()=>m.textContent='Gekopieerd.',()=>m.textContent='Kopiëren lukte niet; selecteer de tekst hierboven.')};
+ document.getElementById('back').onclick=()=>{S.done=false;S.i=Q.findIndex((q,i)=>!(i in S.a));if(S.i<0)S.i=0;save();render()};
+ document.getElementById('reset').onclick=()=>{S={i:0,a:{},pick:{},done:false};save();render();window.scrollTo({top:0})};
+}
+document.getElementById('toRes').onclick=()=>{S.done=true;render();window.scrollTo({top:0,behavior:'smooth'})};
+render();
+}
+</script>
+</body>
+</html>

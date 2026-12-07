@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stap 6 secundaire dominanten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a practice book that plays back
+   IDEA the piano's own black and white, with the "foreign" note glowing as the one hot colour
+   PICTURE a dominant map: every chord of the key with its own V7 above it, two keyboards showing the leading tone resolving
+   COLOUR white / near-black keys, vermilion for the dominant and its leading tone, deep blue for the target chord
+   TYPE Archivo 800 + Source Sans 3
+   LAYOUT map full width under a modest title, then exercises in one column of cards; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1016);--ink:light-dark(#121318,#eef0f6);--mut:light-dark(#5b5f6b,#a4a9b8);--sf:light-dark(#f3f4f7,#181b24);--ln:light-dark(#d9dce3,#2c3140);--dom:light-dark(#e2401f,#ff6a45);--tg:light-dark(#2140d0,#8ea2ff);--ok:light-dark(#127a3e,#5fd38f);--bad:light-dark(#c2261b,#ff7b70);--key:light-dark(#fff,#e9ebf1);--blk:light-dark(#16171c,#05060a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,46px);text-wrap:balance;max-width:20ch}
+h2{font-size:clamp(24px,3.4vw,32px)}
+h3{font-size:19px}
+p{margin:.3em 0 .8em;max-width:70ch}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:end}
+.rule{margin:0;padding:0;list-style:none;counter-reset:r}
+.rule li{counter-increment:r;padding:6px 0 6px 40px;position:relative}
+.rule li::before{content:counter(r);position:absolute;left:0;top:6px;width:28px;height:28px;border-radius:50%;background:var(--dom);color:#fff;font:800 15px/28px Archivo,sans-serif;text-align:center}
+.map{background:var(--sf);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+button{font:inherit;color:inherit;cursor:pointer}
+.tab,.opt,.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ln);background:var(--bg);font-weight:600}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.pri{background:var(--dom);border-color:var(--dom);color:#fff}
+button:focus-visible,select:focus-visible{outline:3px solid var(--tg);outline-offset:2px}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.col{display:grid;gap:6px;padding:10px;border-radius:14px;border:1.5px solid var(--ln);background:var(--bg);text-align:center}
+.col[aria-pressed=true]{border-color:var(--dom);box-shadow:0 0 0 2px var(--dom) inset}
+.col .d{font:800 clamp(20px,3vw,28px)/1.1 Archivo,sans-serif;color:var(--dom)}
+.col .ar{color:var(--mut);font-size:14px}
+.col .t{font:800 clamp(20px,3vw,28px)/1.1 Archivo,sans-serif;color:var(--tg)}
+.col .g{font-size:14px;color:var(--mut)}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:18px;margin-top:18px;align-items:center}
+.kbw b{display:block;font:800 18px Archivo,sans-serif;margin-bottom:6px}
+.kb{position:relative;height:120px;display:flex;border-radius:8px;overflow:hidden;border:1.5px solid var(--blk)}
+.kb .w{flex:1;background:var(--key);border-right:1px solid #999;position:relative}
+.kb .w:last-of-type{border-right:0}
+.kb .b{position:absolute;top:0;width:8.6%;height:62%;background:var(--blk);border-radius:0 0 4px 4px;z-index:2}
+.kb .b.on{background:#8a90a0}.kb .w.on{background:#9aa0b0}
+.kb .lead{background:var(--dom)!important}
+.kb .tg{background:color-mix(in srgb,var(--tg) 55%,#fff)!important}
+.kb .res{background:var(--tg)!important}
+.kb i span{position:absolute;bottom:6px;left:0;right:0;text-align:center;font:600 13px "Source Sans 3",sans-serif;color:#111;font-style:normal}
+.kb .b span{color:#fff;bottom:4px}
+.expl{font-size:17px}
+.expl strong{color:var(--dom)}
+.card{border:1.5px solid var(--ln);border-radius:16px;padding:clamp(16px,3vw,28px);margin:0 auto 22px;max-width:1100px;background:var(--bg)}
+.goal{color:var(--mut);font-size:15px;margin-top:-4px}
+.q{font-size:19px;margin:10px 0 12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;max-width:560px}
+.opt{font-size:20px;font-family:Archivo,sans-serif}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.fb{min-height:1.5em;margin:12px 0;max-width:70ch}
+.fb .y{color:var(--ok);font-weight:700}.fb .n{color:var(--bad);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cnt{color:var(--mut);font-size:15px;margin-left:auto;white-space:nowrap}
+.piano{background:var(--sf);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:16px}
+.piano b{color:var(--dom)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln);white-space:nowrap}
+th{font-weight:600;color:var(--mut)}
+td.c{font:800 18px Archivo,sans-serif}
+.x{color:var(--dom);font-weight:700}
+.prog{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.layers{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.layer[data-done=true]::after{content:" ✓";color:var(--ok)}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.pal span{padding:3px 10px;border-radius:8px;background:var(--sf);font:800 16px Archivo,sans-serif}
+.pal span.n{background:color-mix(in srgb,var(--dom) 16%,var(--bg));color:var(--dom)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ph{grid-column:1/-1;font-weight:600;color:var(--mut);font-size:15px;margin-top:6px}
+.slot{border:1.5px solid var(--ln);border-radius:12px;padding:8px;display:grid;gap:6px;text-align:center}
+.slot .mn{font:600 15px "Source Sans 3",sans-serif;color:var(--mut)}
+.slot .mn b{color:var(--ink);font-size:18px}
+.slot select{font:800 17px Archivo,sans-serif;min-height:44px;border-radius:8px;border:1.5px solid var(--ln);background:var(--bg);color:var(--ink);padding:0 6px;width:100%}
+.slot.ok{border-color:var(--ok)}.slot.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--bg))}
+.msgs{margin:12px 0;padding-left:20px}
+.msgs li{margin:4px 0}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.res{font-size:16px;white-space:pre-wrap;background:var(--sf);padding:14px;border-radius:12px;max-width:70ch}
+.note{font-size:14px;color:var(--mut)}
+@media(max-width:860px){.detail{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.expl{grid-column:1/-1}.top{grid-template-columns:1fr}}
+@media(max-width:600px){.cols{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.col{padding:6px 2px}.col .d,.col .t{font-size:17px}.kb{height:96px}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}th,td{padding:6px 5px}}
+@media(prefers-reduced-motion:no-preference){.col{transition:transform .15s}.col:active{transform:translateY(2px)}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap top">
+  <div>
+    <p class="note">Leerlijn stap 6 · les 1</p>
+    <h1>Elk akkoord kan zijn eigen dominant krijgen</h1>
+    <p>Een <b>secundaire dominant</b> is de V7 van een ander akkoord dan I. Je schrijft hem als V7/ii, V7/V enzovoort. Hij brengt één noot buiten de toonladder mee, en die noot trekt naar het doelakkoord.</p>
+  </div>
+  <ol class="rule">
+    <li>Kies het doelakkoord, bijvoorbeeld <b>Dm</b>.</li>
+    <li>Ga een kwint omhoog vanaf de grondtoon: D → <b>A</b>.</li>
+    <li>Maak er een dominant-septiemakkoord van: <b>A7</b> = A C♯ E G. De C♯ (cis) stijgt een halve toon naar D.</li>
+  </ol>
+</div></header>
+
+<section class="band map" aria-labelledby="kaart"><div class="wrap">
+  <h2 id="kaart">De dominantenkaart</h2>
+  <div class="tabs" id="keys"><span class="note">Toonsoort:</span></div>
+  <div class="cols" id="cols"></div>
+  <div class="detail" id="detail"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="card" id="qa">
+    <h2>Oefening A: bouw de dominant</h2>
+    <p class="goal">Leerdoel: bij elk doelakkoord snel de secundaire dominant vinden.</p>
+    <div class="qz"></div>
+  </div>
+  <div class="card" id="qb">
+    <h2>Oefening B: melodiedetective</h2>
+    <p class="goal">Leerdoel: een vreemde noot in de melodie herkennen als signaal voor een secundaire dominant.</p>
+    <div class="qz"></div>
+  </div>
+  <div class="card" id="qc">
+    <h2>Oefening C: wat hoor je?</h2>
+    <p class="goal">Leerdoel: het verschil horen tussen het gewone akkoord en de secundaire dominant. Luister naar de noot die een halve toon omhoog trekt.</p>
+    <div class="qz"></div>
+  </div>
+
+  <div class="card" id="kj">
+    <h2>Liedje in lagen: Kortjakje</h2>
+    <p class="goal">Leerdoel: één eenvoudige melodie steeds rijker harmoniseren. Kies per halve maat een akkoord. De melodienoot moet in je akkoord zitten.</p>
+    <div class="layers" id="layers"></div>
+    <div id="lyr"></div>
+  </div>
+
+  <div class="card">
+    <h2>Aan de piano</h2>
+    <p class="goal">Leerdoel: secundaire dominanten spelen met goede voice leading. Links de grondtoon, rechts drie noten die zo weinig mogelijk bewegen.</p>
+    <div class="prog" id="prog"></div>
+    <div class="piano">Opdracht: speel elke reeks drie keer langzaam. Let op de <b>rode</b> noten: dat zijn de vreemde noten. Zing de rode noot mee en voel hoe hij een halve toon wil doorschuiven. Daarna: speel reeks 1 in G majeur (G – E7 – Am – D7 – G).</div>
+  </div>
+
+  <div class="card">
+    <h2>Brug naar mineur</h2>
+    <p>In <b>A mineur</b> (natuurlijk: A B C D E F G) is de v een <b>Em</b>. Die klinkt slap, want G ligt een hele toon onder A. Daarom verhoog je in mineur de G tot G♯ (gis): dat heet <b>harmonisch mineur</b>. Zo wordt de dominant <b>E</b> of <b>E7</b>, met een echte leidtoon naar A.</p>
+    <p>Herken je het? E7 → Am is precies de V7/vi uit C majeur. Hetzelfde trucje, alleen nu is Am het thuisakkoord.</p>
+    <div class="row"><button class="btn" data-pp="Am Dm Em Am">▶ Am – Dm – Em – Am</button><button class="btn pri" data-pp="Am Dm E7 Am">▶ Am – Dm – E7 – Am</button></div>
+    <div class="piano">Aan de piano: speel beide reeksen. Rechts bij Em: E G B, bij E7: E G♯ D. Hoor je dat de tweede pas echt "thuiskomt"? De typische mineurcadens is <b>i – iv – V7 – i</b>.</div>
+  </div>
+
+  <div class="card">
+    <h2>Je uitslag</h2>
+    <p>Kopieer dit en plak het in het project, dan houd ik je voortgang bij.</p>
+    <div class="res" id="res"></div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="copy">Kopieer uitslag</button><span id="cpm" class="note"></span></div>
+  </div>
+</div></section>
+
+<script>
+{
+const BASE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const acc=a=>a=='#'?1:a=='b'?-1:0;
+const pc=n=>{const m=n.match(/^([A-G])([#b]?)/);return (BASE[m[1]]+acc(m[2])+12)%12};
+const mid=s=>{const m=s.match(/^([A-G])([#b]?)(\d)$/);return 12*(+m[3]+1)+BASE[m[1]]+acc(m[2])};
+const nice=s=>s.replace(/#/g,'♯').replace(/([A-G])b/g,'$1♭');
+const CH={C:'C E G',Dm:'D F A',Em:'E G B',F:'F A C',G:'G B D',Am:'A C E',Bm:'B D F#',D:'D F# A',E:'E G# B',Gm:'G Bb D',Bb:'Bb D F',
+G7:'G B D F',D7:'D F# A C',E7:'E G# B D',A7:'A C# E G',B7:'B D# F# A',C7:'C E G Bb','F#7':'F# A# C# E',F7:'F A C Eb',Dm7:'D F A C'};
+for(const k in CH)CH[k]=CH[k].split(' ');
+const notesTxt=c=>CH[c].map(nice).join(' ');
+
+/* audio */
+let ac,master;
+const ctx=()=>{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.22;const cp=ac.createDynamicsCompressor();master.connect(cp).connect(ac.destination)}if(ac.state=='suspended')ac.resume();return ac};
+const tone=(m,t,d,v)=>{const c=ac,f=440*2**((m-69)/12),g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0006,t+d);g.connect(master);[[1,1],[2,.4],[3,.15],[4,.06]].forEach(([h,a])=>{const o=ac.createOscillator(),gg=ac.createGain();o.frequency.value=f*h;gg.gain.value=a;o.connect(gg).connect(g);o.start(t);o.stop(t+d+.05)})};
+const sched=ev=>{try{ctx();const t0=ac.currentTime+.06;ev.forEach(e=>e.m.forEach(m=>tone(m,t0+e.t,e.d,e.v||.4)))}catch(e){}};
+const chordV=n=>{const c=CH[n],r=pc(c[0]);return[(r>7?36:48)+r,...c.map(x=>60+pc(x))]};
+const playProg=(names,b=1)=>sched(names.map((n,i)=>({t:i*b,d:b*1.5,m:chordV(n),v:.28})));
+const playMel=(mel,ch,b=.55)=>{const ev=[];mel.forEach((n,i)=>{ev.push({t:i*b*1.6,d:b*1.6,m:[mid(n)],v:.55});if(ch)ev.push({t:i*b*1.6,d:b*2,m:chordV(ch[i]),v:.2})});sched(ev)};
+
+/* keyboard */
+const W=[0,2,4,5,7,9,11],BL=[[1,0],[3,1],[6,3],[8,4],[10,5]];
+const kb=(marks,names)=>'<div class="kb">'+W.map(p=>`<i class="w ${marks[p]||''}">${names[p]?`<span>${nice(names[p])}</span>`:''}</i>`).join('')+BL.map(([p,i])=>`<i class="b ${marks[p]||''}" style="left:${(i+1)*100/7-4.3}%">${names[p]?`<span>${nice(names[p])}</span>`:''}</i>`).join('')+'</div>';
+
+/* map */
+const KEYS={C:{sc:'C D E F G A B',t:[['ii','Dm'],['iii','Em'],['IV','F'],['V','G'],['vi','Am']],d:['A7','B7','C7','D7','E7']},
+G:{sc:'G A B C D E F#',t:[['ii','Am'],['iii','Bm'],['IV','C'],['V','D'],['vi','Em']],d:['E7','F#7','G7','A7','B7']},
+F:{sc:'F G A Bb C D E',t:[['ii','Gm'],['iii','Am'],['IV','Bb'],['V','C'],['vi','Dm']],d:['D7','E7','F7','G7','A7']}};
+let key='C',sel=0;
+const keysEl=document.getElementById('keys'),colsEl=document.getElementById('cols'),detEl=document.getElementById('detail');
+keysEl.insertAdjacentHTML('beforeend',Object.keys(KEYS).map(k=>`<button class="tab" data-k="${k}" aria-pressed="${k==key}">${k} majeur</button>`).join(''));
+const drawMap=()=>{const K=KEYS[key];
+  colsEl.innerHTML=K.t.map(([deg,t],i)=>`<button class="col" data-i="${i}" aria-pressed="${i==sel}"><span class="d">${nice(K.d[i])}</span><span class="ar">↓ V7/${deg}</span><span class="t">${nice(t)}</span><span class="g">${deg}</span></button>`).join('');
+  const d=K.d[sel],t=K.t[sel][1],dn=CH[d],tn=CH[t],scale=K.sc.split(' ').map(pc);
+  const m1={},n1={},m2={},n2={};dn.forEach((x,i)=>{m1[pc(x)]=i==1?'lead':'on';n1[pc(x)]=x});tn.forEach((x,i)=>{m2[pc(x)]=i==0?'res':'tg';n2[pc(x)]=x});
+  const foreign=dn.filter(x=>!scale.includes(pc(x)));
+  let txt;
+  if(foreign.includes(dn[1]))txt=`<p><strong>${nice(dn[1])}</strong> is de leidtoon: de terts van ${nice(d)}. Hij hoort niet bij ${key} majeur en stijgt een halve toon naar <b>${nice(tn[0])}</b>, de grondtoon van ${nice(t)}.</p>`;
+  else{const s=dn[3],r=tn.find(x=>(pc(s)-pc(x)+12)%12==1);txt=`<p>Hier is <strong>${nice(s)}</strong> de vreemde noot: de septiem van ${nice(d)}. Die zakt een halve toon naar <b>${nice(r)}</b>. De terts ${nice(dn[1])} stijgt nog steeds naar ${nice(tn[0])}.</p>`}
+  detEl.innerHTML=`<div class="kbw"><b style="color:var(--dom)">${nice(d)}</b>${kb(m1,n1)}</div><div class="kbw"><b style="color:var(--tg)">${nice(t)}</b>${kb(m2,n2)}</div><div class="expl">${txt}<p class="note">${nice(d)} = ${notesTxt(d)}${foreign.length?` · vreemd in ${key}: ${foreign.map(nice).join(', ')}`:''}</p><button class="btn pri" id="pm">▶ Speel ${nice(d)} → ${nice(t)}</button></div>`;
+};
+keysEl.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;key=b.dataset.k;sel=0;keysEl.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',x==b));drawMap()});
+colsEl.addEventListener('click',e=>{const b=e.target.closest('.col');if(!b)return;sel=+b.dataset.i;drawMap();playProg([KEYS[key].d[sel],KEYS[key].t[sel][1]],1.1)});
+detEl.addEventListener('click',e=>{if(e.target.id=='pm')playProg([KEYS[key].d[sel],KEYS[key].t[sel][1]],1.1)});
+drawMap();
+
+/* quiz engine */
+const S={A:null,B:null,C:null};
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const quiz=(id,tag,items)=>{const box=document.querySelector('#'+id+' .qz');let i=0,score=0,done=false;
+  const draw=()=>{if(i>=items.length){S[tag]=score+' / '+items.length;upd();box.innerHTML=`<p class="q">Klaar: <b>${score} van ${items.length}</b> goed.</p><button class="btn" data-a="again">Opnieuw</button>`;return}
+    const it=items[i];done=false;it.o=it.o||shuf(it.opts);
+    box.innerHTML=`<p class="q">${it.q}</p><div class="opts">${it.o.map(o=>`<button class="opt" data-o="${o}">${nice(o)}</button>`).join('')}</div><div class="fb"></div><div class="row">${it.pre?'<button class="btn" data-a="pre">▶ Luister</button>':''}<button class="btn pri" data-a="next" hidden>Volgende</button><span class="cnt">Vraag ${i+1} van ${items.length} · score ${score}</span></div>`};
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=items[i];
+    if(b.dataset.a=='again'){i=0;score=0;items.forEach(x=>x.o=null);draw();return}
+    if(b.dataset.a=='pre'){done?it.post():it.pre();return}
+    if(b.dataset.a=='next'){i++;draw();return}
+    if(b.dataset.o&&!done){done=true;const ok=b.dataset.o==it.ans;if(ok)score++;
+      box.querySelectorAll('.opt').forEach(x=>{if(x.dataset.o==it.ans)x.classList.add('good');else if(x==b)x.classList.add('wrong')});
+      box.querySelector('.fb').innerHTML=`<span class="${ok?'y':'n'}">${ok?'Goed!':'Niet helemaal.'}</span> ${it.ex}${it.pi?`<div class="piano">Aan de piano: ${it.pi}</div>`:''}`;
+      box.querySelector('[data-a=next]').hidden=false;const p=box.querySelector('[data-a=pre]');if(p)p.textContent='▶ Luister met akkoorden';
+      box.querySelector('.cnt').textContent=`Vraag ${i+1} van ${items.length} · score ${score}`;it.post()}});
+  draw()};
+
+/* A */
+const QA=[['C','G','V','D7',['D7','Dm7','G7','A7']],['C','Am','vi','E7',['E7','Em','A7','D7']],['C','Dm','ii','A7',['A7','Am','D7','G7']],['C','F','IV','C7',['C7','C','F7','G7']],['C','Em','iii','B7',['B7','Bm','E7','A7']],['G','Em','vi','B7',['B7','E7','Bm','D7']],['G','D','V','A7',['A7','D7','Am','G7']],['F','Gm','ii','D7',['D7','Dm','G7','C7']]];
+quiz('qa','A',QA.map(([k,t,deg,a,o])=>{const n=CH[a];return{q:`Toonsoort <b>${k} majeur</b>. Doelakkoord: <b>${nice(t)}</b> (${deg}). Welk akkoord is de V7/${deg}?`,opts:o,ans:a,
+  ex:`${nice(t)} heeft grondtoon ${nice(CH[t][0])}. Een kwint hoger is ${nice(n[0])}, dus ${nice(a)} = ${notesTxt(a)}. ${a=='C7'?'Hier is B♭ de vreemde noot; die zakt naar A.':`De ${nice(n[1])} trekt een halve toon omhoog naar ${nice(CH[t][0])}.`}`,
+  pi:`links ${nice(n[0])}, rechts ${n.slice(1).map(nice).join(' ')}; dan links ${nice(CH[t][0])}, rechts ${CH[t].map(nice).join(' ')}.`,post:()=>playProg([a,t],1.1)}}));
+
+/* B */
+const QB=[[['E4','F#4','G4'],['C','D7','G'],'F#','D7',['D7','F','G7','Dm'],'F♯ is de terts van D7. Hij stijgt naar G, en D7 lost op naar G: dat is V7/V.'],
+[['G4','G#4','A4'],['C','E7','Am'],'G#','E7',['E7','Em','G','Am'],'G♯ is de terts van E7 en stijgt naar A. E7 → Am is V7/vi, de meest gebruikte secundaire dominant.'],
+[['E4','C#4','D4'],['C','A7','Dm'],'C#','A7',['A7','Am','C','D7'],'C♯ is de terts van A7 en stijgt naar D. A7 → Dm is V7/ii.'],
+[['G4','Bb4','A4'],['C','C7','F'],'Bb','C7',['C7','Gm','G7','Am'],'B♭ is de septiem van C7 en zakt naar A, de terts van F. C7 → F is V7/IV.'],
+[['C5','D#5','E5'],['C','B7','Em'],'D#','B7',['B7','Em','D7','G'],'D♯ is de terts van B7 en stijgt naar E. B7 → Em is V7/iii.']];
+quiz('qb','B',QB.map(([mel,ch,f,a,o,ex])=>({q:`Melodie in C majeur: <b>${mel.map(x=>nice(x.slice(0,-1))).join(' – ')}</b>. De <b>${nice(f)}</b> hoort niet bij C majeur. Welk akkoord zet je onder die noot?`,opts:o,ans:a,ex,
+  pi:`speel de melodie rechts en links ${ch.map(nice).join(' – ')}.`,pre:()=>playMel(mel),post:()=>playMel(mel,ch)})));
+
+/* C */
+const QC=[[['C','A7','Dm','G7','C'],1,['Am','A7']],[['C','Em','Am','Dm','G7','C'],1,['Em','E7']],[['C','D7','G7','C'],1,['Dm','D7']],[['C','C7','F','G7','C'],1,['C','C7']]];
+quiz('qc','C',QC.map(([p,x,o])=>({q:`Luister: <b>${p.map((c,i)=>i==x?'?':nice(c)).join(' – ')}</b>. Wat is het vraagteken?`,opts:o,ans:p[x],
+  ex:p[x].endsWith('7')?`Het was ${nice(p[x])}. Je hoort de ${nice(CH[p[x]][p[x]=='C7'?3:1])} die naar het volgende akkoord trekt.`:`Het was gewoon ${nice(p[x])}, zonder vreemde noot. Vergelijk met ${nice(o[1])}: daar trekt de ${nice(CH[o[1]][1])} omhoog.`,
+  pre:()=>playProg(p,.95),post:()=>playProg(p,.95)})));
+
+/* voice leading */
+const PR=[['Reeks 1: V7/ii',[['C','C3','E4 G4 C5'],['A7','A2','E4 G4 C#5'],['Dm','D3','F4 A4 D5'],['G7','G2','F4 G4 B4'],['C','C3','E4 G4 C5']]],
+['Reeks 2: V7/vi en V7/V',[['C','C3','E4 G4 C5'],['E7','E2','E4 G#4 D5'],['Am','A2','E4 A4 C5'],['D7','D3','F#4 A4 C5'],['G7','G2','F4 G4 B4'],['C','C3','E4 G4 C5']]],
+['Reeks 3: A mineur',[['Am','A2','E4 A4 C5'],['Dm','D3','F4 A4 D5'],['E7','E2','E4 G#4 D5'],['Am','A2','E4 A4 C5']]]];
+const isX=n=>n.includes('#')||n.includes('b');
+document.getElementById('prog').innerHTML=PR.map(([t,r],i)=>`<div><h3>${t}</h3><div class="scroll"><table><thead><tr><th>Akkoord</th><th>Links</th><th>Rechts (laag → hoog)</th></tr></thead><tbody>${r.map(([c,l,rh])=>`<tr><td class="c">${nice(c)}</td><td>${nice(l.slice(0,-1))}</td><td>${rh.split(' ').map(n=>`<span class="${isX(n)?'x':''}">${nice(n.slice(0,-1))}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table></div><button class="btn pri" data-pr="${i}" style="margin-top:8px">▶ Speel ${t.split(':')[0].toLowerCase()}</button></div>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(b){const b2=1.15;sched(PR[+b.dataset.pr][1].map(([c,l,rh],i)=>({t:i*b2,d:b2*1.5,m:[mid(l),...rh.split(' ').map(mid)],v:.28})))}
+  const p=e.target.closest('[data-pp]');if(p)playProg(p.dataset.pp.split(' '),1.05)});
+
+/* Kortjakje layers */
+const MAJ=[['C4','C4'],['G4','G4'],['A4','A4'],['G4'],['F4','F4'],['E4','E4'],['D4','D4'],['C4'],['G4','G4'],['F4','F4'],['E4','E4'],['D4']];
+const MIN=[['A4','A4'],['E5','E5'],['F5','F5'],['E5'],['D5','D5'],['C5','C5'],['B4','B4'],['A4'],['E5','E5'],['D5','D5'],['C5','C5'],['B4']];
+const L=[
+ {n:'Laag 1: I – IV – V',mel:MAJ,pal:['C','F','G'],nw:[],ton:'C',dom:['G','G7'],intro:'Alleen de drie hoofdakkoorden van C majeur. Tip: de lange noten aan het eind van een zin bepalen de cadens.',ex:'C C F C | F C G C || C F C G',min:0},
+ {n:'Laag 2: + ii, iii, vi',mel:MAJ,pal:['C','Dm','Em','F','G','G7','Am'],nw:['Dm','Em','Am'],ton:'C',dom:['G','G7'],intro:'Vervang minstens drie akkoorden door een nevenakkoord: Dm (ii, subdominant), Em (iii) of Am (vi, tonica-vervanger).',ex:'C Em F C | Dm Am G7 C || C Dm Am G',min:3},
+ {n:'Laag 3: + secundaire dominanten',mel:MAJ,pal:['C','Dm','Em','F','G','G7','Am','C7','D7','A7','E7'],nw:['C7','D7','A7','E7'],ton:'C',dom:['G','G7'],sec:true,intro:'Gebruik minstens twee secundaire dominanten. Elke secundaire dominant moet oplossen naar zijn doel: C7 → F, D7 → G(7), A7 → Dm, E7 → Am.',ex:'C C7 F C | F C G7 C || C7 F C G  (ook mooi: C C D7 G als begin, D7 onder de A’s)',min:2},
+ {n:'Laag 4: in mineur',mel:MIN,pal:['Am','Dm','Em','E','E7','F','G','C'],nw:['E','E7'],ton:'Am',dom:['E','E7'],minor:true,intro:'Kortjakje in A mineur: de melodie is omgezet. Gebruik i (Am), iv (Dm), V (E of E7) en eventueel F en C. Eindig zinnen met een echte dominant: E of E7, niet Em of G.',ex:'Am Am Dm Am | Dm Am E7 Am || Am Dm F E',min:0}];
+const LS=L.map(()=>({ch:Array(12).fill(''),done:false}));
+let cur=0;
+const layEl=document.getElementById('layers'),lyrEl=document.getElementById('lyr');
+const drawLayers=()=>{layEl.innerHTML=L.map((l,i)=>`<button class="tab layer" data-l="${i}" aria-pressed="${i==cur}" data-done="${LS[i].done}">${l.n.split(':')[0]}</button>`).join('')};
+const drawLayer=()=>{const l=L[cur],st=LS[cur];
+  lyrEl.innerHTML=`<h3>${l.n}</h3><p>${l.intro}</p><div class="pal">${l.pal.map(c=>`<span class="${l.nw.includes(c)?'n':''}">${nice(c)}</span>`).join('')}</div>
+  <div class="slots">${l.mel.map((m,i)=>`${i==0?'<div class="ph">Zin 1 (maat 1–4)</div>':i==8?'<div class="ph">Zin 2 (maat 5–6)</div>':''}<div class="slot" id="s${i}"><div class="mn">${m.length>1?m.map(x=>`<b>${nice(x.slice(0,-1))}</b>`).join(' '):`<b>${nice(m[0].slice(0,-1))}</b> (lang)`}</div><select id="sel${cur}_${i}" data-i="${i}" aria-label="Akkoord vakje ${i+1}"><option value="">–</option>${l.pal.map(c=>`<option ${st.ch[i]==c?'selected':''} value="${c}">${nice(c)}</option>`).join('')}</select></div>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button class="btn pri" data-k="check">Controleer</button><button class="btn" data-k="play">▶ Speel jouw versie</button><button class="btn" data-k="mel">▶ Alleen melodie</button><button class="btn" data-k="clr">Wissen</button></div>
+  <ul class="msgs" id="msgs"></ul>
+  <details><summary>Voorbeeldoplossing</summary><p><b>${nice(l.ex)}</b></p><p class="note">Er zijn meer goede oplossingen. De controle kijkt of elke melodienoot in je akkoord zit en of de regels van deze laag kloppen.</p></details>
+  <div class="piano">Aan de piano: speel de melodie rechts, links alleen de grondtoon van je akkoord op tel 1 van elk vakje. Lukt dat, speel dan links het hele akkoord.</div>`};
+const check=()=>{const l=L[cur],st=LS[cur],msg=[];let bad=0;
+  l.mel.forEach((m,i)=>{const c=st.ch[i],el=document.getElementById('s'+i);el.classList.remove('ok','bad');
+    if(!c){msg.push(`Vakje ${i+1} is nog leeg.`);bad++;el.classList.add('bad');return}
+    const ok=m.every(n=>CH[c].map(pc).includes(pc(n)));if(!ok){bad++;el.classList.add('bad');msg.push(`Vakje ${i+1}: ${nice(m[0].slice(0,-1))} zit niet in ${nice(c)} (${notesTxt(c)}).`)}else el.classList.add('ok')});
+  [7].forEach(i=>{if(st.ch[i]&&st.ch[i]!=l.ton){bad++;document.getElementById('s'+i).classList.replace('ok','bad');msg.push(`Vakje ${i+1}: het einde van zin 1 vraagt om het thuisakkoord ${nice(l.ton)}.`)}});
+  if(st.ch[11]&&!l.dom.includes(st.ch[11])){bad++;document.getElementById('s11').classList.replace('ok','bad');msg.push(`Vakje 12: zin 2 eindigt open, op de dominant (${l.dom.map(nice).join(' of ')}).`)}
+  if(l.minor&&st.ch[6]&&!l.dom.includes(st.ch[6])){bad++;document.getElementById('s6').classList.replace('ok','bad');msg.push(`Vakje 7: vóór het slot hoort de dominant E of E7. ${st.ch[6]=='G'||st.ch[6]=='Em'?'G en Em missen de leidtoon G♯.':''}`)}
+  const used=st.ch.filter(c=>l.nw.includes(c)).length;
+  if(l.min&&used<l.min){bad++;msg.push(`Gebruik minstens ${l.min} van de nieuwe akkoorden (${l.nw.map(nice).join(', ')}). Je hebt er nu ${used}.`)}
+  if(l.sec)st.ch.forEach((c,i)=>{if(['C7','D7','A7','E7'].includes(c)){const nx=st.ch[i+1];const tr=(pc(CH[c][0])+5)%12;if(!nx||pc(CH[nx][0])!=tr){bad++;document.getElementById('s'+i).classList.replace('ok','bad');msg.push(`Vakje ${i+1}: ${nice(c)} moet oplossen naar een akkoord op ${nice(['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'][tr])}, maar daarna komt ${nx?nice(nx):'niets'}.`)}}});
+  if(!bad){st.done=true;msg.unshift(`<span style="color:var(--ok);font-weight:700">Klopt helemaal!</span> Speel je versie af en daarna aan de piano.${cur<3?' Ga daarna naar de volgende laag.':''}`);drawLayers();upd()}
+  document.getElementById('msgs').innerHTML=msg.map(x=>`<li>${x}</li>`).join('')};
+const playK=withCh=>{const l=L[cur],st=LS[cur],b=.42,ev=[];let t=0;
+  l.mel.forEach((m,i)=>{const c=st.ch[i];if(withCh&&c)ev.push({t,d:b*2.4,m:chordV(c).map(x=>x-12+(l.minor?0:0)),v:.2});m.forEach(n=>{const d=2/m.length*b;ev.push({t,d:d*1.3,m:[mid(n)],v:.5});t+=d});if(i==7||i==11)t+=b*.2});
+  sched(ev)};
+layEl.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;cur=+b.dataset.l;drawLayers();drawLayer()});
+lyrEl.addEventListener('change',e=>{if(e.target.tagName=='SELECT'){LS[cur].ch[+e.target.dataset.i]=e.target.value;document.getElementById('s'+e.target.dataset.i).classList.remove('ok','bad')}});
+lyrEl.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(k=='check')check();if(k=='play')playK(true);if(k=='mel')playK(false);if(k=='clr'){LS[cur].ch=Array(12).fill('');drawLayer()}});
+drawLayers();drawLayer();
+
+/* result */
+const resEl=document.getElementById('res');
+const txt=()=>`Uitslag stap 6, les 1 (secundaire dominanten)
+A Bouw de dominant: ${S.A||'nog niet gedaan'}
+B Melodiedetective: ${S.B||'nog niet gedaan'}
+C Wat hoor je: ${S.C||'nog niet gedaan'}
+Kortjakje in lagen: ${L.map((l,i)=>`laag ${i+1} ${LS[i].done?'✓':'–'}`).join(', ')}
+Kortjakje laag 3: ${LS[2].done?LS[2].ch.join(' '):'–'}
+Kortjakje laag 4: ${LS[3].done?LS[3].ch.join(' '):'–'}`;
+function upd(){resEl.textContent=txt()}
+upd();
+document.getElementById('copy').addEventListener('click',()=>{const m=document.getElementById('cpm');navigator.clipboard.writeText(txt()).then(()=>m.textContent='Gekopieerd.',()=>m.textContent='Kopiëren lukte niet; selecteer de tekst hierboven.')});
+}
+</script>
+</body>
+</html>
